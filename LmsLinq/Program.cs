@@ -250,6 +250,26 @@ var q06 = db.SectionList
     .OrderByDescending(item => item.FillPercent)
     .ThenByDescending(item => item.EnrolledCount)
     .ToList();
-
+  Console.WriteLine("--- Q06 (Method Syntax) ---");
 foreach (var row in q06)
     Console.WriteLine($"{row.SectionCode} {row.EnrolledCount}/{row.Capacity} ({row.FillPercent}%) waitlist {row.WaitlistCount}");
+// Q07 — Method Syntax
+var q07 = db.PaymentMethodList
+    .Where(method => method.IsActive)
+    .Select(method => new
+    {
+        MethodName = method.Name,
+        Payments = db.PaymentList.Where(payment =>
+            payment != null && payment.PaymentMethodId == method.Id)
+    })
+    .Select(group => new
+    {
+        group.MethodName,
+        TotalCollected = group.Payments.Sum(payment => payment.Amount),
+        LargestPayment = group.Payments.Any() ? group.Payments.Max(payment => payment.Amount) : 0m
+    })
+    .OrderByDescending(item => item.TotalCollected)
+    .ToList();
+Console.WriteLine("--- Q07 (Method Syntax) ---");
+foreach (var row in q07)
+    Console.WriteLine($"{row.MethodName} {row.TotalCollected:N0} EGP largest {row.LargestPayment:N0}");
