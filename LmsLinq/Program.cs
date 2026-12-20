@@ -346,3 +346,18 @@ var q10 = db.SectionList
 Console.WriteLine("--- Q10 (Method Syntax) ---");
 foreach (var row in q10)
     Console.WriteLine($"{row.SectionCode}: promote {row.NextWaitlisted!.Student.StudentNumber} (waitlist #{row.NextWaitlisted.WaitlistPosition})");
+
+// Q11 — Method Syntax
+var q11 = db.EnrollmentList
+    .Where(enrollment => enrollment.Section != null && enrollment.Section.SectionCode == "CS101-T6-S1")
+    .Where(enrollment => enrollment.EnrollmentStatus != null && enrollment.EnrollmentStatus.CountsTowardCapacity)
+    .Where(enrollment => enrollment.Student != null && enrollment.Student.User != null)
+    .OrderBy(enrollment => enrollment.Student.User.LastName)
+    .ThenBy(enrollment => enrollment.Student.User.FirstName)
+    .Skip(10)
+    .Take(10)
+    .Select(enrollment => $"{enrollment.Student.User.LastName}, {enrollment.Student.User.FirstName}")
+    .ToList();
+
+Console.WriteLine("--- Q11 (Method Syntax) ---");
+Console.WriteLine(string.Join(" | ", q11));
