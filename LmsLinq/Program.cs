@@ -387,3 +387,26 @@ if (q12Invoice != null)
         Console.WriteLine($"{item.Description} ({item.Amount:0.##})");
     Console.WriteLine($"Total {q12Invoice.TotalAmount:0.##} Paid {q12Paid:0.0} Remaining {q12Remaining:0.0}");
 }
+// Q13 — Method Syntax
+var q13Batches = db.InvoiceList
+    .Where(invoice => invoice.Student != null && invoice.Student.User != null)
+    .Where(invoice => !string.IsNullOrWhiteSpace(invoice.Student.User.Email))
+    .Where(invoice =>
+    {
+        var paid = invoice.Payments.Count > 0
+            ? invoice.Payments.Sum(payment => payment.Amount)
+            : invoice.PaidAmount;
+        return invoice.TotalAmount > paid;
+    })
+    .Select(invoice => invoice.Student.User.Email!)
+    .Distinct()
+    .OrderBy(email => email)
+    .Chunk(100)
+    .ToList();
+
+Console.WriteLine("--- Q13 (Method Syntax) ---");
+for (var index = 0; index < q13Batches.Count; index++)
+{
+    var batch = q13Batches[index];
+    Console.WriteLine($"Batch of ({batch.Length}): {string.Join(", ", batch.Take(3))}");
+}
