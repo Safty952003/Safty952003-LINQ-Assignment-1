@@ -522,3 +522,26 @@ var q17 = db.StudentList
 Console.WriteLine("--- Q17 (Method Syntax) ---");
 foreach (var row in q17)
     Console.WriteLine($"{row.StudentNumber} GPA {row.Gpa:0.00} owes {row.Owes:0.0}");
+
+// Q18 — Method Syntax 
+var q18 = db.EnrollmentList
+    .Where(enrollment => enrollment.Section != null
+        && enrollment.Section.Term != null
+        && enrollment.Section.Term.TermCode == "2025-SPRING"
+        && enrollment.Section.Course != null
+        && enrollment.FinalScore.HasValue)
+    .GroupBy(enrollment => enrollment.Section.Course.Code)
+    .Select(group => new
+    {
+        CourseCode = group.Key,
+        Avg = group.Average(enrollment => enrollment.FinalScore!.Value),
+        Min = group.Min(enrollment => enrollment.FinalScore!.Value),
+        Max = group.Max(enrollment => enrollment.FinalScore!.Value)
+    })
+    .OrderBy(item => item.Avg)
+    .Take(5)
+    .ToList();
+
+Console.WriteLine("--- Q18 (Method Syntax) ---");
+foreach (var row in q18)
+    Console.WriteLine($"{row.CourseCode} avg {row.Avg:0.00} min {row.Min:0.00} max {row.Max:0.00}");
