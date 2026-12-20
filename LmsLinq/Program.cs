@@ -158,4 +158,19 @@ foreach (var lesson in q02Query)
     Console.WriteLine($"{lesson.SortOrder}. {lesson.CourseCode} M{lesson.ModuleOrder}L{lesson.SortOrder}: {lesson.ModuleTitle} ({lesson.Minutes} min)");
 Console.WriteLine($"Total: {q02TotalQuery} min");
 
+// Q03 — Method Syntax
+var q03 = db.SectionList
+    .Where(section => section.Term != null && section.Term.TermCode == "2026-SPRING")
+    .Where(section => section.Enrollments.Count(enrollment => enrollment.WaitlistPosition == null) == 0)
+    .OrderBy(section => section.SectionCode)
+    .Select(section => new
+    {
+        section.SectionCode,
+        CourseTitle = section.Course.Title,
+        section.Capacity
+    })
+    .ToList();
+Console.WriteLine("--- Q03 (Method Syntax) ---");
 
+foreach (var row in q03)
+    Console.WriteLine($"{row.SectionCode} {row.CourseTitle} (capacity {row.Capacity})");
