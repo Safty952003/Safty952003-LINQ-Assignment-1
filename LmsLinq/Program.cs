@@ -296,3 +296,32 @@ var q08 = db.InstructorList
 Console.WriteLine("--- Q08 (Method Syntax) ---");
 foreach (var row in q08)
     Console.WriteLine($"{row.DeptCode} {row.FullName} ({row.Title})");
+
+// Q09 — Method Syntax
+var searchTerm = "data";
+
+var mixedResults = db.CourseList
+    .Where(course => 
+        (course.Code.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)
+         || course.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)))
+    .Select(course => new { Kind = "Course", Label = $"{course.Code} {course.Title}" })
+    .Concat(db.ProgramList
+        .Where(program => 
+            (program.Code.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)
+             || program.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)))
+        .Select(program => new { Kind = "Program", Label = $"{program.Code} {program.Name}" }))
+    .Concat(db.DepartmentList
+        .Where(dept => 
+            (dept.Code.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)
+             || dept.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)))
+        .Select(dept => new { Kind = "Department", Label = $"{dept.Code} {dept.Name}" }))
+    .ToList();
+
+var q09Courses = mixedResults
+    .Where(item => item.Kind == "Course")
+    .Select(item => item.Label)
+    .ToList();
+Console.WriteLine("--- Q09 (Method Syntax) ---");
+Console.WriteLine($"{mixedResults.Count} results; Courses tab:");
+foreach (var label in q09Courses)
+    Console.WriteLine(label);
