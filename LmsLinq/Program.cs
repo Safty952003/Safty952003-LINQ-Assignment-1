@@ -467,3 +467,30 @@ var q15 = db.EnrollmentList
 Console.WriteLine("--- Q15 (Method Syntax) ---");
 foreach (var row in q15)
     Console.WriteLine($"{row.StudentNumber} {row.Gpa:0.00} {row.CourseCode}");
+
+// Q16 — Method Syntax 
+var q16 = db.EnrollmentList
+    .Where(enrollment => enrollment.Section != null
+        && enrollment.Section.Term != null
+        && enrollment.Section.Term.TermCode == "2025-SPRING"
+        && enrollment.Section.Course != null
+        && enrollment.Student != null)
+    .Where(enrollment => enrollment.AttendanceRecords.Count > 0
+        && enrollment.AttendanceRecords.All(record =>
+            record.MinutesLate == 0
+            && record.AttendanceStatus != null
+            && record.AttendanceStatus.CountsAsPresent
+            && record.AttendanceStatus.Code != "LATE"))
+    .Select(enrollment => new
+    {
+        enrollment.Student.StudentNumber,
+        CourseCode = enrollment.Section.Course.Code,
+        Sessions = enrollment.AttendanceRecords.Count
+    })
+    .OrderBy(item => item.StudentNumber)
+    .ThenBy(item => item.CourseCode)
+    .ToList();
+
+Console.WriteLine("--- Q16 (Method Syntax) ---");
+foreach (var row in q16)
+    Console.WriteLine($"{row.StudentNumber} {row.CourseCode} ({row.Sessions} sessions)");
