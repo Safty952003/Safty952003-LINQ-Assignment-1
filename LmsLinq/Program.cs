@@ -191,3 +191,37 @@ Console.WriteLine("--- Q04 (Method Syntax) ---");
 
 foreach (var row in q04)
     Console.WriteLine($"{row.HireDateText} {row.FullName}, {row.Title}");
+
+
+// Q05 — Method Syntax
+var dayOrder = new Dictionary<char, int>
+{
+    ['S'] = 1, // Sunday
+    ['M'] = 2, // Monday
+    ['T'] = 3, // Tuesday
+    ['W'] = 4, // Wednesday
+    ['R'] = 5, // Thursday
+    ['F'] = 6  // Friday
+};
+
+var q05 = db.EnrollmentList
+    .Where(enrollment => enrollment.Student != null && enrollment.Student.StudentNumber == "S202500108")
+    .Where(enrollment => enrollment.Section != null && enrollment.Section.Term.TermCode == "2026-SPRING")
+    .Where(enrollment => enrollment.WaitlistPosition == null)
+    .SelectMany(enrollment => enrollment.Section.MeetingSlots
+        .Select(slot => new
+        {
+            slot.DayCode,
+            slot.StartTime,
+            slot.EndTime,
+            CourseCode = enrollment.Section.Course.Code,
+            CourseTitle = enrollment.Section.Course.Title,
+            Room = enrollment.Section.Location ?? ""
+        }))
+    .OrderBy(item => dayOrder.TryGetValue(item.DayCode, out var order) ? order : 99)
+    .ThenBy(item => item.StartTime)
+    .ToList();
+Console.WriteLine("--- Q05 (Method Syntax) ---");
+
+foreach (var row in q05)
+    Console.WriteLine($"{row.DayCode} {row.StartTime:HH:mm}-{row.EndTime:HH:mm} {row.CourseCode} {row.CourseTitle} @ {row.Room}");
