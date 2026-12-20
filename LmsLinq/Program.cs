@@ -545,3 +545,37 @@ var q18 = db.EnrollmentList
 Console.WriteLine("--- Q18 (Method Syntax) ---");
 foreach (var row in q18)
     Console.WriteLine($"{row.CourseCode} avg {row.Avg:0.00} min {row.Min:0.00} max {row.Max:0.00}");
+
+// Q19 — Method Syntax 
+var transcriptRows = db.EnrollmentList
+    .Where(enrollment => enrollment.Student != null
+        && enrollment.Student.StudentNumber == "S202300178"
+        && enrollment.Section != null
+        && enrollment.Section.Term != null
+        && enrollment.Section.Course != null
+        && (enrollment.FinalScore.HasValue || !string.IsNullOrWhiteSpace(enrollment.FinalGrade)))
+    .OrderBy(enrollment => enrollment.Section.Term.TermCode)
+    .ThenBy(enrollment => enrollment.Section.Course.Code)
+    .Select(enrollment => new
+    {
+        TermCode = enrollment.Section.Term.TermCode,
+        CourseCode = enrollment.Section.Course.Code,
+        Grade = enrollment.FinalGrade ?? "",
+        Credits = enrollment.Section.Course.CreditHours,
+        Passed = (enrollment.FinalScore.HasValue && enrollment.FinalScore.Value >= enrollment.Section.Course.PassingScore)
+            || (enrollment.FinalGrade != null && enrollment.FinalGrade != "F")
+    })
+    .ToList();
+
+var earnedCredits = transcriptRows
+    .Where(row => row.Passed)
+    .Sum(row => row.Credits);
+
+var lastTerm = transcriptRows
+    .Select(row => row.TermCode)
+    .LastOrDefault() ?? "NONE";
+
+Console.WriteLine("--- Q19 (Method Syntax) ---");
+foreach (var row in transcriptRows)
+    Console.WriteLine($"{row.TermCode} {row.CourseCode} {row.Grade} {row.Credits:0.#}h");
+Console.WriteLine($"Earned: {earnedCredits:0.#}h | Last term: {lastTerm}");
