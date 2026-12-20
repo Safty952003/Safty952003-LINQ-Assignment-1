@@ -225,3 +225,31 @@ Console.WriteLine("--- Q05 (Method Syntax) ---");
 
 foreach (var row in q05)
     Console.WriteLine($"{row.DayCode} {row.StartTime:HH:mm}-{row.EndTime:HH:mm} {row.CourseCode} {row.CourseTitle} @ {row.Room}");
+
+// Q06 — Method Syntax
+var q06 = db.SectionList
+    .Where(section => section.Term != null && section.Term.TermCode == "2026-SPRING")
+    .Where(section => section.Instructors.Any(assignment =>
+        assignment.Instructor != null && assignment.Instructor.EmployeeNumber == "EMP-2015-1000"))
+    .Select(section => new
+    {
+        section.SectionCode,
+        EnrolledCount = section.Enrollments.Count(enrollment =>
+            enrollment.EnrollmentStatus != null && enrollment.EnrollmentStatus.CountsTowardCapacity),
+        section.Capacity,
+        WaitlistCount = section.Enrollments.Count(enrollment => enrollment.WaitlistPosition != null)
+    })
+    .Select(item => new
+    {
+        item.SectionCode,
+        item.EnrolledCount,
+        item.Capacity,
+        FillPercent = item.Capacity == 0 ? 0 : (int)Math.Round(item.EnrolledCount * 100.0 / item.Capacity),
+        item.WaitlistCount
+    })
+    .OrderByDescending(item => item.FillPercent)
+    .ThenByDescending(item => item.EnrolledCount)
+    .ToList();
+
+foreach (var row in q06)
+    Console.WriteLine($"{row.SectionCode} {row.EnrolledCount}/{row.Capacity} ({row.FillPercent}%) waitlist {row.WaitlistCount}");
