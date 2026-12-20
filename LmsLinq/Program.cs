@@ -494,3 +494,31 @@ var q16 = db.EnrollmentList
 Console.WriteLine("--- Q16 (Method Syntax) ---");
 foreach (var row in q16)
     Console.WriteLine($"{row.StudentNumber} {row.CourseCode} ({row.Sessions} sessions)");
+// Q17 — Method Syntax 
+var enrolledStudentIds = db.EnrollmentList
+    .Where(enrollment => enrollment.EnrollmentStatus != null && enrollment.EnrollmentStatus.Code == "ENROLLED")
+    .Select(enrollment => enrollment.StudentId)
+    .ToHashSet();
+
+var q17 = db.StudentList
+    .Where(student => student.CurrentGpa.HasValue && student.CurrentGpa.Value < 2.0m)
+    .Where(student => enrolledStudentIds.Contains(student.Id))
+    .Select(student => new
+    {
+        student.StudentNumber,
+        Gpa = student.CurrentGpa!.Value,
+        Owes = db.InvoiceList
+            .Where(invoice => invoice.StudentId == student.Id)
+            .Sum(invoice => Math.Max(0m, invoice.TotalAmount - (invoice.Payments.Count > 0
+                ? invoice.Payments.Sum(payment => payment.Amount)
+                : invoice.PaidAmount)))
+    })
+    .Where(item => item.Owes > 0m)
+    .OrderBy(item => item.Gpa)
+    .ThenByDescending(item => item.Owes)
+    .ThenBy(item => item.StudentNumber)
+    .ToList();
+
+Console.WriteLine("--- Q17 (Method Syntax) ---");
+foreach (var row in q17)
+    Console.WriteLine($"{row.StudentNumber} GPA {row.Gpa:0.00} owes {row.Owes:0.0}");
