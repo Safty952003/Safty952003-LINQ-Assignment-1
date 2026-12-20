@@ -361,3 +361,29 @@ var q11 = db.EnrollmentList
 
 Console.WriteLine("--- Q11 (Method Syntax) ---");
 Console.WriteLine(string.Join(" | ", q11));
+
+// Q12 — Method Syntax
+var q12Invoice = db.InvoiceList
+    .FirstOrDefault(invoice => invoice.InvoiceNumber == "INV-2026-SPRING-S202100014");
+
+if (q12Invoice != null)
+{
+    var q12Lines = q12Invoice.Items
+        .Select(item => new
+        {
+            item.Description,
+            Amount = item.LineAmount ?? (item.Quantity * item.UnitPrice)
+        })
+        .ToList();
+
+    var q12Paid = q12Invoice.Payments.Count > 0
+        ? q12Invoice.Payments.Sum(payment => payment.Amount)
+        : q12Invoice.PaidAmount;
+
+    var q12Remaining = q12Invoice.TotalAmount - q12Paid;
+
+    Console.WriteLine("--- Q12 (Method Syntax) ---");
+    foreach (var item in q12Lines)
+        Console.WriteLine($"{item.Description} ({item.Amount:0.##})");
+    Console.WriteLine($"Total {q12Invoice.TotalAmount:0.##} Paid {q12Paid:0.0} Remaining {q12Remaining:0.0}");
+}
