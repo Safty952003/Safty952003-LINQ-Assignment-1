@@ -325,3 +325,24 @@ Console.WriteLine("--- Q09 (Method Syntax) ---");
 Console.WriteLine($"{mixedResults.Count} results; Courses tab:");
 foreach (var label in q09Courses)
     Console.WriteLine(label);
+
+// Q10 — Method Syntax
+var q10 = db.SectionList
+    .Where(section => section.Term != null && section.Term.TermCode == "2026-SPRING")
+    .Select(section => new
+    {
+        section.SectionCode,
+        section.Capacity,
+        EnrolledCount = section.Enrollments.Count(enrollment =>
+            enrollment.EnrollmentStatus != null && enrollment.EnrollmentStatus.CountsTowardCapacity),
+        NextWaitlisted = section.Enrollments
+            .Where(enrollment => enrollment.WaitlistPosition != null && enrollment.Student != null)
+            .OrderBy(enrollment => enrollment.WaitlistPosition)
+            .FirstOrDefault()
+    })
+    .Where(item => item.EnrolledCount < item.Capacity && item.NextWaitlisted != null)
+    .OrderBy(item => item.SectionCode)
+    .ToList();
+Console.WriteLine("--- Q10 (Method Syntax) ---");
+foreach (var row in q10)
+    Console.WriteLine($"{row.SectionCode}: promote {row.NextWaitlisted!.Student.StudentNumber} (waitlist #{row.NextWaitlisted.WaitlistPosition})");
