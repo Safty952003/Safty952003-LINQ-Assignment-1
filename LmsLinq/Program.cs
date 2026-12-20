@@ -442,3 +442,28 @@ var eligibleCourses = (activeMembership?.Program?.ProgramCourses ?? [])
 
 Console.WriteLine("--- Q14 (Method Syntax) ---");
 Console.WriteLine($"{activeMembership?.Program?.Code ?? "UNKNOWN"}, passed {passedGrades.Count} courses -> {string.Join(", ", eligibleCourses)}");
+// Q15 — Method Syntax
+var q15 = db.EnrollmentList
+    .Where(enrollment => enrollment.Student != null && enrollment.Student.CurrentGpa < 2.0m)
+    .Where(enrollment => enrollment.EnrollmentStatus != null && enrollment.EnrollmentStatus.Code == "ENROLLED")
+    .Where(enrollment => enrollment.Section != null
+        && enrollment.Section.Term != null
+        && enrollment.Section.Term.TermCode == "2026-SPRING"
+        && enrollment.Section.Course != null)
+    .Where(enrollment => enrollment.AttendanceRecords.Any(record =>
+        record.AttendanceStatus != null && record.AttendanceStatus.Code == "ABSENT"))
+    .Select(enrollment => new
+    {
+        enrollment.Student.StudentNumber,
+        Gpa = enrollment.Student.CurrentGpa,
+        CourseCode = enrollment.Section.Course.Code
+    })
+    .Distinct()
+    .OrderBy(item => item.Gpa)
+    .ThenBy(item => item.StudentNumber)
+    .ThenBy(item => item.CourseCode)
+    .ToList();
+
+Console.WriteLine("--- Q15 (Method Syntax) ---");
+foreach (var row in q15)
+    Console.WriteLine($"{row.StudentNumber} {row.Gpa:0.00} {row.CourseCode}");
