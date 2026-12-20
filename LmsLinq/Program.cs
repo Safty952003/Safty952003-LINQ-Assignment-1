@@ -108,3 +108,54 @@ foreach (var row in q01Query)
     Console.WriteLine($"{row.StudentNumber} {row.FullName} last login: {row.LastLoginText}");
 Console.WriteLine($"Q01 match: {q01Method.SequenceEqual(q01Query)}");
 
+// Q02 — Method Syntax
+var cs101FirstModule = db.CourseModuleList
+    .Where(module => module.Course != null && module.Course.Code == "CS101")
+    .OrderBy(module => module.SortOrder)
+    .FirstOrDefault();
+
+var q02Method = db.LessonList
+    .Where(lesson => cs101FirstModule != null && lesson.ModuleId == cs101FirstModule.Id)
+    .OrderBy(lesson => lesson.SortOrder)
+    .Select(lesson => new
+    {
+        lesson.SortOrder,
+        CourseCode = lesson.Module.Course.Code,
+        ModuleOrder = lesson.Module.SortOrder,
+        ModuleTitle = lesson.Module.Title,
+        LessonTitle = lesson.Title,
+        Minutes = (int)(lesson.EstimatedMinutes ?? 0)
+    })
+    .ToList();
+
+var q02TotalMethod = q02Method.Sum(lesson => lesson.Minutes);
+
+Console.WriteLine("--- Q02 (Method Syntax) ---");
+foreach (var lesson in q02Method)
+    Console.WriteLine($"{lesson.SortOrder}. {lesson.CourseCode} M{lesson.ModuleOrder}L{lesson.SortOrder}: {lesson.ModuleTitle} ({lesson.Minutes} min)");
+Console.WriteLine($"Total: {q02TotalMethod} min");
+
+// Q02 — Query Syntax
+var q02Query = (
+    from lesson in db.LessonList
+    where cs101FirstModule != null && lesson.ModuleId == cs101FirstModule.Id
+    orderby lesson.SortOrder ascending
+    select new
+    {
+        lesson.SortOrder,
+        CourseCode = lesson.Module.Course.Code,
+        ModuleOrder = lesson.Module.SortOrder,
+        ModuleTitle = lesson.Module.Title,
+        LessonTitle = lesson.Title,
+        Minutes = (int)(lesson.EstimatedMinutes ?? 0)
+    }
+).ToList();
+
+var q02TotalQuery = q02Query.Sum(lesson => lesson.Minutes);
+
+Console.WriteLine("--- Q02 (Query Syntax) ---");
+foreach (var lesson in q02Query)
+    Console.WriteLine($"{lesson.SortOrder}. {lesson.CourseCode} M{lesson.ModuleOrder}L{lesson.SortOrder}: {lesson.ModuleTitle} ({lesson.Minutes} min)");
+Console.WriteLine($"Total: {q02TotalQuery} min");
+
+
