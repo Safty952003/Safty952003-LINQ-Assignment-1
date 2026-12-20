@@ -273,3 +273,26 @@ var q07 = db.PaymentMethodList
 Console.WriteLine("--- Q07 (Method Syntax) ---");
 foreach (var row in q07)
     Console.WriteLine($"{row.MethodName} {row.TotalCollected:N0} EGP largest {row.LargestPayment:N0}");
+// Q08 — Method Syntax
+var busyInstructorIds = db.SectionInstructorList
+    .Where(assignment => assignment.Section != null && assignment.Section.Term.TermCode == "2026-SPRING")
+    .Select(assignment => assignment.InstructorId)
+    .Distinct()
+    .ToHashSet();
+
+var q08 = db.InstructorList
+    .Where(instructor => instructor.Department != null && instructor.User != null && !instructor.User.IsDeleted)
+    .Where(instructor => !busyInstructorIds.Contains(instructor.Id))
+    .OrderBy(instructor => instructor.Department.Code)
+    .ThenBy(instructor => instructor.User.FirstName)
+    .ThenBy(instructor => instructor.User.LastName)
+    .Select(instructor => new
+    {
+        DeptCode = instructor.Department.Code,
+        FullName = $"{instructor.User.FirstName} {instructor.User.LastName}",
+        Title = instructor.AcademicTitle ?? ""
+    })
+    .ToList();
+Console.WriteLine("--- Q08 (Method Syntax) ---");
+foreach (var row in q08)
+    Console.WriteLine($"{row.DeptCode} {row.FullName} ({row.Title})");
