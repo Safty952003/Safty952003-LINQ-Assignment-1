@@ -579,3 +579,29 @@ Console.WriteLine("--- Q19 (Method Syntax) ---");
 foreach (var row in transcriptRows)
     Console.WriteLine($"{row.TermCode} {row.CourseCode} {row.Grade} {row.Credits:0.#}h");
 Console.WriteLine($"Earned: {earnedCredits:0.#}h | Last term: {lastTerm}");
+
+// Q20 — Method Syntax 
+var q20 = db.SectionList
+    .Where(section => section.Term != null
+        && section.Term.TermCode == "2026-SPRING"
+        && section.Course != null
+        && section.Capacity > 0)
+    .GroupBy(section => section.Course.Code)
+    .Where(group => group.All(section =>
+        section.Enrollments.Count(enrollment =>
+            enrollment.EnrollmentStatus != null && enrollment.EnrollmentStatus.CountsTowardCapacity)
+        >= section.Capacity * 0.8m)
+        && group.Any(section =>
+            section.Enrollments.Any(enrollment =>
+                enrollment.EnrollmentStatus != null && enrollment.EnrollmentStatus.Code == "WAITLIST")))
+    .Select(group => new
+    {
+        CourseCode = group.Key,
+        SectionCount = group.Count()
+    })
+    .OrderBy(item => item.CourseCode)
+    .ToList();
+
+Console.WriteLine("--- Q20 (Method Syntax) ---");
+foreach (var row in q20)
+    Console.WriteLine($"{row.CourseCode}: {row.SectionCount} sections");
