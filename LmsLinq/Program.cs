@@ -410,3 +410,35 @@ for (var index = 0; index < q13Batches.Count; index++)
     var batch = q13Batches[index];
     Console.WriteLine($"Batch of ({batch.Length}): {string.Join(", ", batch.Take(3))}");
 }
+
+// Q14 — Method Syntax
+var targetStudent = db.StudentList
+    .FirstOrDefault(student => student.StudentNumber == "S202400059");
+
+var activeMembership = targetStudent == null
+    ? null
+    : db.ProgramMembershipList
+        .Where(membership => membership.StudentId == targetStudent.Id && !membership.IsDeleted)
+        .OrderByDescending(membership => membership.IsActive)
+        .ThenByDescending(membership => membership.JoinedAtUtc)
+        .FirstOrDefault();
+
+
+var passedGrades = targetStudent?.Enrollments
+    .Where(enrollment => enrollment.Section != null && enrollment.FinalScore >= 60m)
+    .GroupBy(enrollment => enrollment.Section.CourseId)
+    .ToDictionary(group => group.Key, group => group.Max(enrollment => enrollment.FinalScore!.Value))
+    ?? [];
+
+var eligibleCourses = (activeMembership?.Program?.ProgramCourses ?? [])
+    .Where(programCourse => programCourse.Course != null && !passedGrades.ContainsKey(programCourse.CourseId))
+    .Where(programCourse => db.CoursePrerequisiteList
+        .Where(prereq => prereq.CourseId == programCourse.CourseId)
+        .All(prereq => passedGrades.GetValueOrDefault(prereq.PrerequisiteCourseId) >= prereq.MinimumGradePercent))
+    .Select(programCourse => programCourse.Course.Code)
+    .Distinct()
+    .OrderBy(code => code)
+    .ToList();
+
+Console.WriteLine("--- Q14 (Method Syntax) ---");
+Console.WriteLine($"{activeMembership?.Program?.Code ?? "UNKNOWN"}, passed {passedGrades.Count} courses -> {string.Join(", ", eligibleCourses)}");
