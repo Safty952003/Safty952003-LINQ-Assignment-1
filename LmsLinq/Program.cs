@@ -174,3 +174,20 @@ Console.WriteLine("--- Q03 (Method Syntax) ---");
 
 foreach (var row in q03)
     Console.WriteLine($"{row.SectionCode} {row.CourseTitle} (capacity {row.Capacity})");
+
+// Q04 — Method Syntax
+var q04 = db.InstructorList
+    .Where(instructor => instructor.Department != null && instructor.Department.Code == "SE")
+    .OrderBy(instructor => instructor.HireDate)
+    .Take(5)
+    .Select(instructor => new
+    {
+        HireDateText = instructor.HireDate.ToString("yyyy-MM-dd"),
+        FullName = $"{instructor.User.FirstName} {instructor.User.LastName}",
+        Title = instructor.AcademicTitle ?? ""
+    })
+    .ToList();
+Console.WriteLine("--- Q04 (Method Syntax) ---");
+
+foreach (var row in q04)
+    Console.WriteLine($"{row.HireDateText} {row.FullName}, {row.Title}");
